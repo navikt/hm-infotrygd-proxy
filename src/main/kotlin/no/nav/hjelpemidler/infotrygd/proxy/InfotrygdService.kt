@@ -36,12 +36,12 @@ class InfotrygdService(
     suspend fun harVedtakOmHøreapparat(request: FnrRequest): HarVedtakOmHøreapparatResponse {
         log.info { "Sjekker om bruker har vedtak om høreapparat" }
         val response = transaction { infotrygdDao.harVedtakOmHøreapparat(request.fnr) }
-        log.info { "Sjekk etter vedtak om høreapparat fullført." }
+        log.info { "Sjekk etter vedtak om høreapparat fullført" }
         return response
     }
 
     suspend fun hentVedtakOmTilskuddTilRimeligeHjelpemidler(fnr: Fødselsnummer): VedtakOmRimeligeHjelpemidlerResponse {
-        log.info { "Henter siste vedtak om rimelige hjelpemidler for person." }
+        log.info { "Henter siste vedtak om rimelige hjelpemidler for person" }
         return transaction {
             val vedtaksdato = infotrygdDao.sisteVedtakOmTilskuddTilRimeligeHjelpemidler(fnr)
             VedtakOmRimeligeHjelpemidlerResponse(vedtaksdato)

@@ -173,13 +173,13 @@ class InfotrygdDao {
     fun sisteVedtakOmTilskuddTilRimeligeHjelpemidler(fnr: Fødselsnummer): LocalDate? = tx.singleOrNull(
         """
             SELECT S10_VEDTAKSDATO
-             FROM SA_SAK_10
-             WHERE F_NR = :fnr
-                 AND S10_VALG = 'DA'
-                 AND S10_UNDERVALG = 'SH'
-                 AND (DB_SPLITT = 'HJ' OR DB_SPLITT = '99')
-             ORDER BY TO_DATE(LPAD(S10_VEDTAKSDATO,8, '0') DEFAULT '01011900' ON CONVERSION ERROR,'DDMMYYYY') DESC
-             FETCH FIRST 1 ROWS ONLY
+            FROM SA_SAK_10
+            WHERE F_NR = :fnr
+              AND S10_VALG = 'DA'
+              AND S10_UNDERVALG = 'SH'
+              AND (DB_SPLITT = 'HJ' OR DB_SPLITT = '99')
+            ORDER BY TO_DATE(LPAD(S10_VEDTAKSDATO,8, '0') DEFAULT '01011900' ON CONVERSION ERROR,'DDMMYYYY') DESC
+            FETCH FIRST 1 ROWS ONLY
         """.trimIndent(),
         mapOf(
             "fnr" to fnr,
