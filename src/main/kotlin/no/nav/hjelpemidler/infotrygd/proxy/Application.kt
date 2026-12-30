@@ -61,7 +61,8 @@ fun Application.module() {
         database.close()
     }
 
-    val infotrygdService = InfotrygdService(database)
+    val infotrygdDao = InfotrygdDao()
+    val infotrygdService = InfotrygdService(database, infotrygdDao)
 
     routing {
         healthCheckApi(database)

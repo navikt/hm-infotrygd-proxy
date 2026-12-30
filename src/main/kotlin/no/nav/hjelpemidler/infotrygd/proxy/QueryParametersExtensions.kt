@@ -1,6 +1,6 @@
 package no.nav.hjelpemidler.infotrygd.proxy
 
-import no.nav.hjelpemidler.database.QueryParameters
+import no.nav.hjelpemidler.core.QueryParameters
 import no.nav.hjelpemidler.infotrygd.proxy.domain.Fødselsnummer
 import java.time.LocalDate
 

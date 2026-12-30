@@ -2,9 +2,9 @@ package no.nav.hjelpemidler.infotrygd.proxy.domain
 
 import io.kotest.matchers.shouldBe
 import no.nav.hjelpemidler.infotrygd.proxy.infotrygdDateTimeFormatter
+import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.Month
-import kotlin.test.Test
 
 class VedtaksdatoTest {
     @Test

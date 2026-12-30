@@ -13,6 +13,7 @@ jobs:
       id-token: write
     uses: navikt/hm-workflows/.github/workflows/deploy-prod.yaml@main
     with:
+      environment: 'prod-fss:teamdigihot'
       manifest: .nais/nais-prod.yaml
       cluster: prod-fss
     secrets: inherit

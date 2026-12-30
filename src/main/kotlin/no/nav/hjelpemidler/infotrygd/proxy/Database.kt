@@ -5,32 +5,30 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import no.nav.hjelpemidler.configuration.Environment
 import no.nav.hjelpemidler.configuration.TestEnvironment
-import no.nav.hjelpemidler.database.JdbcOperations
+import no.nav.hjelpemidler.database.Transaction
+import no.nav.hjelpemidler.database.TransactionContext
+import no.nav.hjelpemidler.database.transaction
 import java.io.Closeable
 import javax.sql.DataSource
 
 private val log = KotlinLogging.logger {}
 
-class Database(private val dataSource: DataSource) : Closeable {
+class Database(private val dataSource: DataSource) :
+    Transaction,
+    Closeable {
     suspend fun isValid(): Boolean = withContext(Dispatchers.IO) {
         dataSource.connection.use {
             it.isValid(10)
         }
     }
 
-    suspend fun <T> transaction(block: DaoProvider.() -> T): T = no.nav.hjelpemidler.database.transaction(dataSource, strict = true) {
-        DaoProvider(it).block()
-    }
+    override suspend fun <T> invoke(block: suspend context(TransactionContext) () -> T): T = transaction(dataSource) { block() }
 
     override fun close() {
         if (dataSource is Closeable) {
             log.info { "Stopper databasen..." }
             dataSource.close()
         }
-    }
-
-    class DaoProvider(jdbcOperations: JdbcOperations) {
-        val infotrygdDao = InfotrygdDao(jdbcOperations)
     }
 }
 

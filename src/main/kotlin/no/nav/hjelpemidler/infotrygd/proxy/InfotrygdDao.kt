@@ -1,9 +1,8 @@
 package no.nav.hjelpemidler.infotrygd.proxy
 
-import io.github.oshai.kotlinlogging.KotlinLogging
 import no.nav.hjelpemidler.configuration.Environment
 import no.nav.hjelpemidler.configuration.TestEnvironment
-import no.nav.hjelpemidler.database.JdbcOperations
+import no.nav.hjelpemidler.database.TransactionContext
 import no.nav.hjelpemidler.infotrygd.proxy.domain.Fødselsnummer
 import no.nav.hjelpemidler.infotrygd.proxy.domain.InfotrygdPrimaryKey
 import no.nav.hjelpemidler.infotrygd.proxy.domain.Saksblokk
@@ -15,13 +14,12 @@ import no.nav.hjelpemidler.infotrygd.proxy.domain.tilSøknadstype
 import no.nav.hjelpemidler.infotrygd.proxy.domain.trygdekontornummer
 import java.time.LocalDate
 
-private val log = KotlinLogging.logger {}
-
 /**
  * NB! Alle spørringer er filtrert på (DB_SPLITT = 'HJ' OR DB_SPLITT = '99') slik at
  * vi kun henter data som tilhører oss, også når vi er tilkoblet produksjonsdatabasen.
  */
-class InfotrygdDao(private val tx: JdbcOperations) {
+class InfotrygdDao {
+    context(tx: TransactionContext)
     fun hentVedtaksresultat(requests: List<VedtaksresultatRequest>): List<VedtaksresultatResponse> {
         if (requests.isEmpty()) return emptyList()
         val temporaryTableName = TemporaryTableName("HENT_VEDTAKSRESULTAT")
@@ -126,6 +124,7 @@ class InfotrygdDao(private val tx: JdbcOperations) {
         }
     }
 
+    context(tx: TransactionContext)
     fun harVedtakFor(fnr: Fødselsnummer, vedtaksdato: LocalDate, saksblokk: Saksblokk, saksnr: Saksnummer): Boolean = tx.singleOrNull(
         """
             SELECT 1
@@ -145,6 +144,7 @@ class InfotrygdDao(private val tx: JdbcOperations) {
         ).tilInfotrygdformat(),
     ) { true } == true
 
+    context(tx: TransactionContext)
     fun harVedtakOmHøreapparat(fnr: Fødselsnummer): HarVedtakOmHøreapparatResponse = tx.singleOrNull(
         """
              SELECT S10_VEDTAKSDATO
@@ -169,6 +169,7 @@ class InfotrygdDao(private val tx: JdbcOperations) {
         harVedtak = false,
     )
 
+    context(tx: TransactionContext)
     fun sisteVedtakOmTilskuddTilRimeligeHjelpemidler(fnr: Fødselsnummer): LocalDate? = tx.singleOrNull(
         """
             SELECT S10_VEDTAKSDATO
@@ -187,6 +188,7 @@ class InfotrygdDao(private val tx: JdbcOperations) {
         row.infotrygdDateOrNull("S10_VEDTAKSDATO")
     }
 
+    context(tx: TransactionContext)
     fun harVedtakFraFør(fnr: Fødselsnummer): Boolean = tx.singleOrNull(
         """
             SELECT 1
@@ -201,6 +203,7 @@ class InfotrygdDao(private val tx: JdbcOperations) {
         mapOf("fnr" to fnr).tilInfotrygdformat(),
     ) { true } == true
 
+    context(tx: TransactionContext)
     fun hentBrevstatistikk(
         enheter: Set<String>,
         minVedtaksdato: LocalDate,
@@ -299,6 +302,7 @@ class InfotrygdDao(private val tx: JdbcOperations) {
         }
     }
 
+    context(tx: TransactionContext)
     fun hentVedtaksstatistikk(minVedtaksdato: LocalDate, maksVedtaksdato: LocalDate): List<Map<String, Any>> = tx.list(
         """
             SELECT
@@ -334,6 +338,7 @@ class InfotrygdDao(private val tx: JdbcOperations) {
         )
     }
 
+    context(tx: TransactionContext)
     fun hentSakerForBruker(fnr: Fødselsnummer): List<HentSakerForBrukerResponse> {
         // fixme -> skriv om til inner join (eller slett om den ikke brukes)
         return tx.list(

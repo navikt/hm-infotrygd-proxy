@@ -43,42 +43,47 @@ spotless {
 }
 
 application {
-    mainClass.set("no.nav.hjelpemidler.infotrygd.proxy.ApplicationKt")
+    mainClass = "no.nav.hjelpemidler.infotrygd.proxy.ApplicationKt"
 }
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
 kotlin {
     compilerOptions {
-        freeCompilerArgs.addAll("-Xjsr305=strict", "-Xannotation-default-target=param-property")
+        freeCompilerArgs.addAll("-Xjsr305=strict")
     }
 }
 
 testing {
-    @Suppress("UnstableApiUsage")
     suites {
-        val test by getting(JvmTestSuite::class) {
-            useKotlinTest(libs.versions.kotlin.asProvider())
+        @Suppress("UnstableApiUsage")
+        val test =
+            named<JvmTestSuite>("test") {
+                useJUnitJupiter(libs.versions.junit)
+                dependencies {
+                    implementation(libs.hotlibs.database) {
+                        capabilities {
+                            requireCapability("no.nav.hjelpemidler:database-h2")
+                        }
+                    }
+                    implementation(libs.hotlibs.test)
+                    implementation(libs.hotlibs.test) {
+                        capabilities {
+                            requireCapability("no.nav.hjelpemidler:test-ktor")
+                        }
+                    }
+                }
 
-            dependencies {
-                implementation(libs.hotlibs.test)
-                implementation(libs.hotlibs.database) {
-                    capabilities {
-                        requireCapability("no.nav.hjelpemidler:database-h2")
+                targets.all {
+                    testTask {
+                        environment("NAIS_CLUSTER_NAME", "test")
                     }
                 }
             }
-
-            targets.all {
-                testTask {
-                    environment("NAIS_CLUSTER_NAME", "test")
-                }
-            }
-        }
     }
 }
 
